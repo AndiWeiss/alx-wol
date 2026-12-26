@@ -174,7 +174,7 @@ diff -upr v6.12/alx/hw.c v6.12_patched/alx/hw.c
  void alx_disable_rss(struct alx_hw *hw)
  {
  	u32 ctrl = alx_read_mem32(hw, ALX_RXQ0);
-@@ -1044,6 +1132,70 @@ void alx_mask_msix(struct alx_hw *hw, in
+@@ -1044,6 +1132,81 @@ void alx_mask_msix(struct alx_hw *hw, in
  	alx_post_write(hw);
  }
  
@@ -190,6 +190,17 @@ diff -upr v6.12/alx/hw.c v6.12_patched/alx/hw.c
 +	if (hw->link_speed == SPEED_UNKNOWN) {
 +		*speed = SPEED_UNKNOWN;
 +		*duplex = DUPLEX_UNKNOWN;
++		return 0;
++	}
++
++	/*
++	 * Only leave a gigabit link. Renegotiating an established 100 Mbit/s
++	 * link down to 10 Mbit/s makes at least the AR8172 miss magic packets
++	 * in some sleep cycles.
++	 */
++	if (hw->link_speed != SPEED_1000) {
++		*speed = hw->link_speed;
++		*duplex = hw->duplex;
 +		return 0;
 +	}
 +
